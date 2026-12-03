@@ -1,0 +1,19 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.VC.db
+*.VC.VC.opendb
+
+# Результаты сборки
+Debug/
+Release/
+x64/
+x86/
+ipch/
+
+# Исполняемые и отладочные файлы
+*.exe
+*.pdb
+*.ilk
+*.obj
