@@ -68,7 +68,7 @@ void sortFlights(AeroFlot** flights, int count) {
     for (int i = 1; i < count; i++) {
         AeroFlot* currentFlight = flights[i]; // Запоминаем указатель на текущий рейс
         int j = i - 1; // Начинаем сравнение с предыдущего элемента
-        while (j >= 0 && flights[j]->getFlightNumber() > currentFlight->getFlightNumber()) {
+        while (j >= 0 && flights[j] -> getFlightNumber() > currentFlight->getFlightNumber()) {
             // Сдвигаем элементы, номера которых больше текущего
             flights[j + 1] = flights[j];
             j--;
@@ -140,7 +140,7 @@ void showFlights(AeroFlot** flights, int count) {
     }
     delete[] sortedFlights; // Удаляем только временный массив указателей
 }
-///////////////////////////////////////////////////////////////////////////////////
+
 // Редактирование рейса
 void editFlight(AeroFlot** flights, int count) {
     if (count == 0) {
@@ -180,7 +180,6 @@ void editFlight(AeroFlot** flights, int count) {
             );
             break;
         }
-
         std::cout << "Flight updated successfully.\n";
     }
     catch (const std::exception& error) {
@@ -191,48 +190,30 @@ void editFlight(AeroFlot** flights, int count) {
 // Удаление рейса
 void deleteFlight(AeroFlot** flights, int& count) {
     if (count == 0) {
-        std::cout << "There are no flights to delete.\n";
+        std::cout << "flights = 0\n";
         return;
     }
-
     AeroFlot** sortedFlights = createSortedView(flights, count);
-
-    std::cout << "\n--- Flight list ---\n";
-
+    std::cout << "\nFlight list\n";
     for (int i = 0; i < count; i++) {
         std::cout << i + 1 << ". " << *sortedFlights[i] << '\n';
     }
-
-    int index = readInt(
-        "Enter the record number to delete: ",
-        1,
-        count
-    ) - 1;
-
+    int index = readInt("Enter the record number to delete: ",1,count) - 1;
     // Запоминаем выбранный объект
     AeroFlot* selectedFlight = sortedFlights[index];
-
     delete[] sortedFlights;
-
     // Находим объект в основном массиве
     int originalIndex = 0;
-
-    while (originalIndex < count &&
-        flights[originalIndex] != selectedFlight) {
-
+    while (originalIndex < count && flights[originalIndex] != selectedFlight) {
         originalIndex++;
     }
-
     // Удаляем сам объект
     delete flights[originalIndex];
-
     // Сдвигаем оставшиеся указатели влево
     for (int i = originalIndex; i < count - 1; i++) {
         flights[i] = flights[i + 1];
     }
-
     count--;
-
     std::cout << "Flight deleted successfully.\n";
 }
 
@@ -242,55 +223,36 @@ void searchByDestination(AeroFlot** flights, int count) {
         std::cout << "There are no flights to search.\n";
         return;
     }
-
-    std::string destination = readLine(
-        "Enter destination to search: "
-    );
-
+    std::string destination = readLine( "Enter destination to search: ");
     bool found = false;
-
-    std::cout << "\n--- Search results ---\n";
-
+    std::cout << "\nSearch results\n";
     for (int i = 0; i < count; i++) {
         if (flights[i]->getDestination() == destination) {
-
-            std::cout << "Flight number: "
-                << flights[i]->getFlightNumber()
-                << " | Aircraft: "
-                << flights[i]->getAircraftType()
-                << '\n';
-
+            std::cout << "Flight number: "<< flights[i]->getFlightNumber() << " | Aircraft: " << flights[i]->getAircraftType() << '\n';
             found = true;
         }
     }
-
     if (!found) {
-        std::cout << "No flights found for destination: "
-            << destination << '\n';
+        std::cout << "No flights found for destination: "<< destination << '\n';
     }
 }
 
 // Сохранение рейсов в текстовый файл
 void saveFlights(AeroFlot** flights, int count) {
     std::ofstream file("flights.txt");
-
     if (!file.is_open()) {
         std::cout << "Cannot open file for writing.\n";
         return;
     }
-
     // Записываем количество рейсов
     file << count << '\n';
-
     // Записываем рейсы в исходном порядке
     for (int i = 0; i < count; i++) {
         file << std::quoted(flights[i]->getDestination()) << ' '
             << flights[i]->getFlightNumber() << ' '
             << std::quoted(flights[i]->getAircraftType()) << '\n';
     }
-
     file.close();
-
     if (!file.fail()) {
         std::cout << "Flights saved successfully to flights.txt.\n";
     }
@@ -299,92 +261,104 @@ void saveFlights(AeroFlot** flights, int count) {
     }
 }
 
-
 // Загрузка рейсов из текстового файла
 void loadFlights(AeroFlot**& flights, int& count, int& capacity) {
     std::ifstream file("flights.txt");
-
     if (!file.is_open()) {
         std::cout << "Cannot open flights.txt.\n";
         return;
     }
-
     int fileCount;
-
     if (!(file >> fileCount) || fileCount < 0 || fileCount > 100000) {
         std::cout << "Invalid file format.\n";
         return;
     }
-
     int newCapacity = fileCount > 2 ? fileCount : 2;
-
     // Создаём временный массив
     AeroFlot** newFlights = new AeroFlot * [newCapacity];
-
     int loadedCount = 0;
-
     try {
         for (int i = 0; i < fileCount; i++) {
             std::string destination;
             std::string aircraftType;
             int flightNumber;
-
             if (!(file >> std::quoted(destination)
                 >> flightNumber
                 >> std::quoted(aircraftType))) {
-
-                throw std::runtime_error(
-                    "Incorrect data in flights.txt."
-                );
+                throw std::runtime_error( "Incorrect data in flights.txt.");
             }
-
             // Создаём объект из данных файла
-            newFlights[loadedCount] = new AeroFlot(
-                destination,
-                flightNumber,
-                aircraftType
-            );
-
+            newFlights[loadedCount] = new AeroFlot( destination,flightNumber,aircraftType );
             loadedCount++;
         }
-
         // Удаляем старые данные после успешной загрузки
         clearFlights(flights, count);
-
         flights = newFlights;
         count = loadedCount;
         capacity = newCapacity;
-
         std::cout << "Flights loaded successfully from flights.txt.\n";
     }
     catch (const std::exception& error) {
         // Удаляем объекты, которые успели загрузиться
         clearFlights(newFlights, loadedCount);
-
         std::cout << "Loading error: " << error.what() << '\n';
         std::cout << "Previous flight list was not changed.\n";
     }
 }
+// Проверка, является ли буква гласной
+bool isVowel(char letter) {
+    letter = static_cast<char>( std::tolower(static_cast<unsigned char>(letter)));
+    return letter == 'a' || letter == 'e' || letter == 'i' || letter == 'o' || letter == 'y' || letter == 'u';
+}
 
-
-
-
-
+// Поиск слов, начинающихся с гласных букв
+void findWordsStartingWithVowels() {
+    std::ifstream file("input.txt");
+    if (!file.is_open()) {
+        std::cout << "Error: input.txt could not be opened.\n";
+        return;
+    }
+    std::string line;
+    bool found = false;
+    std::cout << "Result:\n\n";
+    // Читаем файл построчно
+    while (std::getline(file, line)) {
+        std::stringstream lineStream(line);
+        std::string word;
+        // Разделяем строку на отдельные слова
+        while (lineStream >> word) {
+            // Пропускаем знаки препинания в начале слова
+            size_t firstLetter = 0;
+            while (firstLetter < word.length() &&
+                std::ispunct( static_cast<unsigned char>(word[firstLetter]))) {
+                firstLetter++;
+            }
+            // Проверяем первую букву слова
+            if (firstLetter < word.length() && isVowel(word[firstLetter])) {
+                std::cout << word << '\n';
+                found = true;
+            }
+        }
+    }
+    if (!found) {
+        std::cout << "No words\n";
+    }
+    if (file.bad()) {
+        std::cout << "Error while reading the file.\n";
+    }
+    file.close();
+}
 
 // 1 задание
 void runFlightTask() {
     int capacity = 2;
     int count = 0;
-
     // Создаём динамический массив указателей
     AeroFlot** flights = new AeroFlot * [capacity];
-
     int choice;
-
     do {
         clearConsole();
-
-        std::cout << "========== AIRLINE DATABASE ==========\n";
+        std::cout << "AIRLINE DATABASE\n";
         std::cout << "1. Add flight\n";
         std::cout << "2. Show all flights\n";
         std::cout << "3. Edit flight\n";
@@ -393,102 +367,69 @@ void runFlightTask() {
         std::cout << "6. Save flights to file\n";
         std::cout << "7. Load flights from file\n";
         std::cout << "0. Exit\n";
-        std::cout << "======================================\n";
-
-        choice = readInt("Choose an action: ", 0, 7);
-
+        choice = readInt("Choose: ", 0, 7);
         switch (choice) {
         case 1:
             addFlight(flights, count, capacity);
             break;
-
         case 2:
             showFlights(flights, count);
             break;
-
         case 3:
             editFlight(flights, count);
             break;
-
         case 4:
             deleteFlight(flights, count);
             break;
-
         case 5:
             searchByDestination(flights, count);
             break;
-
         case 6:
             saveFlights(flights, count);
             break;
-
         case 7:
             loadFlights(flights, count, capacity);
             break;
-
         case 0:
             std::cout << "Exiting the program...\n";
             break;
         }
-
         if (choice != 0) {
             pauseConsole();
         }
-
     } while (choice != 0);
-
     // Освобождаем память перед завершением программы
     clearFlights(flights, count);
-
     return;
 }
 
-
 int main() {
     int choice;
-
     while (true) {
         system("cls");
-
-  
         std::cout << "1. Flight management\n";
         std::cout << "2. Text file processing\n";
         std::cout << "0. Exit\n";
-  
         std::cout << "Choose a task: ";
-
-        if (!(std::cin >> choice)) {
-            std::cin.clear();
-            std::cin.ignore(
-                std::numeric_limits<std::streamsize>::max(), '\n'
-            );
-
+        if (!(std::cin >> choice)) {std::cin.clear(); std::cin.ignore( std::numeric_limits<std::streamsize>::max(), '\n' );
             std::cout << "\nInvalid input. Enter a number.\n";
             system("pause");
             continue;
         }
-
-        std::cin.ignore(
-            std::numeric_limits<std::streamsize>::max(), '\n'
-        );
-
+        std::cin.ignore( std::numeric_limits<std::streamsize>::max(), '\n' );
         switch (choice) {
         case 1:
             runFlightTask();
             break;
-
         case 2:
             system("cls");
-            
-
+            findWordsStartingWithVowels();
             std::cout << "\n";
             system("pause");
             break;
-
         case 0:
             std::cout << "Program finished.\n";
             return 0;
-
         default:
             std::cout << "\nInvalid menu option.\n";
             system("pause");

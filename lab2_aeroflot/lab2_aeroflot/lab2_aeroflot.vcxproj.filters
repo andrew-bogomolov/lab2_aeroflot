@@ -29,5 +29,6 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="flights.txt" />
+    <Text Include="input.txt" />
   </ItemGroup>
 </Project>
